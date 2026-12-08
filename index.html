@@ -146,6 +146,8 @@
   body[data-kind="bday"] { --accent: #c2307a; background: radial-gradient(circle at 50% -10%, color-mix(in srgb, #f3a6c8 30%, var(--bg)), var(--bg) 60%) fixed; }
   body[data-kind="fest"] { --accent: #c8102e; background: radial-gradient(circle at 50% -10%, color-mix(in srgb, #c8102e 16%, var(--bg)), var(--bg) 60%) fixed; }
   body[data-kind="fest"] .tile:not(.center):not(.used) .shape { stroke: color-mix(in srgb, #c8102e 40%, var(--line)); }
+  body[data-kind="both"] .tile:not(.center):not(.used):nth-child(odd) .shape { stroke: color-mix(in srgb, var(--green) 50%, var(--line)); }
+  body[data-kind="both"] .tile:not(.center):not(.used):nth-child(even) .shape { stroke: color-mix(in srgb, #c2307a 45%, var(--line)); }
   body[data-kind="both"] { background: radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--gold) 20%, var(--bg)), var(--bg) 60%) fixed; }
   @media (prefers-color-scheme: dark) { body[data-kind="bday"] { --accent: #f07ab2; } }
   header, main { position: relative; z-index: 1; }
@@ -482,11 +484,11 @@ document.addEventListener("keydown", e => {
 const KINDS = {
   xmas: { icon: "🎄", head: "🎄 ⭐ 🎁 🕯️ ❄️", corner: "⭐" },
   bday: { icon: "🎂", head: "🎈 🎂 🎁 🥳 🎉", corner: "🎈" },
-  both: { icon: "🎁", head: "🎄 🎁 🥂 🎂 🎈", corner: "🎁" },
+  both: { icon: "🎁", head: "🎄 ⭐ 🎁 🎂 🎈", corner: "🎁" },
   fest: { icon: "🐝", head: "🐝 ✨ 🌼 ✨ 🐝", corner: "🐝" },
 };
 const CONF_COLORS = ["#e2445c", "#f5b400", "#2fa36b", "#3b82f6", "#a855f7", "#f472b6"];
-function kindOf(p) { return p.theme === "Rätsel" ? "fest" : p.theme.includes("&") ? "both" : p.theme.startsWith("Weih") ? "xmas" : "bday"; }
+function kindOf(p) { return p.theme === "Rätsel" ? "both" : p.theme.includes("&") ? "both" : p.theme.startsWith("Weih") ? "xmas" : "bday"; }
 let lastKind = null;
 function applyTheme() {
   const kind = kindOf(cur);
