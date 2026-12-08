@@ -192,7 +192,7 @@
 <div id="deco" aria-hidden="true"></div>
 <header>
   <h1>Feierbiene</h1>
-  <p>Neun Buchstaben · ein Lösungswort · Weihnachten, Geburtstag &amp; Kopenhagen</p>
+  <p>Neun Buchstaben · ein Lösungswort · Kopenhagen</p>
   <div class="head-deco" id="headDeco" aria-hidden="true"></div>
 </header>
 
@@ -241,49 +241,46 @@
 <script>
 /* ---------- Rätsel ---------- */
 const PUZZLES = [
-  { word: "SCHLITTEN", center: "I", theme: "Weihnachten", words: [
-    "SCHLITTEN","SCHNITT","SCHNITTE","LICHT","LICHTE","LICHTEN","TITEL","STIL","STIEL","TEIL",
-    "TEILS","LIST","LISTE","LISTEN","INSEL","NICHT","NICHTE","SICHT","SICHTEN","STICH","STEIL",
-    "SITTE","SITTEN","SEIL","HEIL","SCHEIN","SCHEINT","SCHIEN","STEIN","TINTE","LIEST","NIET",
-    "TISCH","TISCHE","LINSE","SEIT","EILT","LEIHT","ICH","NIE","SIE","EIS","HIN","EIN","IST","HIT",
-    "SEIN","EINS","EINST"] },
-  { word: "GESCHENKE", center: "E", theme: "Weihnachten", words: [
-    "GESCHENK","GESCHENKE","SCHENKE","SENKE","ECKE","ECKEN","HECKE","HECKEN","HECK","ENGE",
-    "ESCHE","ESCHEN","SEHEN","GEHEN","GESEHEN","GEHE","SEHE","ECHSE","ECHSEN","SEGEN",
-    "SCHNEE","GECK","SEHNE","EHEN","NECKE","EHE","SEE","GEH","NEE","SEGNE"] },
-  { word: "ZIMTSTERN", center: "T", theme: "Weihnachten", words: [
-    "STERN","ZIMT","ZIMTSTERN","TIER","STIER","STIRN","ZITTERN","MITTE","MITTEN","SITTE","SITTEN",
-    "TINTE","RITT","TERMIN","STEIN","ZEIT","NETZ","NETT","TEST","STREIT","ZIERT","MEIST","NIET",
-    "ERNST","SETZT","MIT","IST","TIERS","ZIMTS"] },
-  { word: "EINLADUNG", center: "N", theme: "Geburtstag", words: [
-    "EINLADUNG","LADUNG","LAND","LANDEN","LANDUNG","NAGEL","NADEL","NADELN","LINDE","LINDEN",
-    "ANGEL","ANGELN","LAUNE","LAUNEN","LAUNIG","GNADE","NUDEL","NUDELN","DANN","DENN","NEIN",
-    "LUNGE","LUNGEN","DAUNE","DAUNEN","DUNG","INLAND","LAGEN","AUGEN","LAIEN","ADELN","GENAU",
-    "UND","EIN","NEU","NIE","GEN","NEUN","NAGELN","LANGE","LANGEN","NEID","DING","DINGE","DINGEN","LAUNIGE"] },
-  { word: "GASTGEBER", center: "A", theme: "Geburtstag", words: [
-    "GAST","GASTGEBER","BART","ARGE","RAST","GRAT","GRAS","SAGE","TAGE","TAGES","BAGGER","ERGAB",
-    "GEBAR","SARG","STARB","ETAGE","GEGART","RATE","SAGTE","BAST","TRAGE","ASTER","STAR","GAGE",
-    "BETRAG","ABER","GABE","RABE","GRAB","GAB","GAS","TAG","BAR","RAT","ART","AST","ARG","BAT",
-    "RASTE","BRATE","GRABE","TAGS"] },
-  { word: "GRATULANT", center: "A", theme: "Geburtstag", words: [
-    "GRATULANT","NATUR","LAUT","ALTAR","LANG","GRAU","RANG","GLATT","GALANT","GRAT","TRAT","AURA",
-    "GAUL","TAUGT","TANGA","TANG","ANTRAG","URAN","UNART","GRANAT","LANGT","TALG","ULTRA","AULA","NAGT",
-    "TAT","RAT","ART","TAU","GAR","GAU","TAL","AAL","TALAR"] },
+  { word: "RIESENRAD", center: "E", theme: "Kopenhagen", words: [
+    "RIESENRAD","RIESEN","RIESE","REISEN","REISE","REIS","ERDE","ERDEN","ENDE","RASEN","SEIDE","SEIDEN",
+    "REDEN","REDE","DREI","DREIER","SEE","SEEN","NIERE","ADER","ADERN","DIESER","DIESE","DIESEN",
+    "EINER","EINE","EINES","SENDE","SENDER","REDNER","RASIERE","RASIEREN","SERIE","SERIEN","RESEDA","NEID",
+    "EIER","EIERN","RADIEREN","ARIE","ARIEN","IRREN","RINDER","RINDE","DIENER","DIENE","EID","DER",
+    "DIE","DEN","EIS","EIN","SIE","NIE"] },
+  { word: "KARUSSELL", center: "U", theme: "Kopenhagen", words: [
+    "KARUSSELL","KUSS","KURS","KURSE","LUKE","SAUER","SAUSE","LAUS","KRAUSE","KRAUS","AUS","RAUS",
+    "LAUER","KLAUSE","RUSSE","ULK","SAU","KASUS","KLAUE","KRAULE"] },
+  { word: "LEIBGARDE", center: "A", theme: "Kopenhagen", words: [
+    "LEIBGARDE","GARDE","GRAB","ABER","BAR","BAD","GAB","ADER","ADEL","ADLER","RAD","RABE",
+    "GRAD","GRADE","GABEL","GABE","LAGE","LAGER","REGAL","LAIB","LAIE","BALD","BALG","LIGA",
+    "ADLIG","GARBE","GERADE","AGIL","ARIE","GALERIE","DEALER","IDEAL","IDEALE","BRIGADE","GEBAR","ERGAB",
+    "ERLAG","BADE","ALB"] },
+  { word: "MONARCHIE", center: "R", theme: "Kopenhagen", words: [
+    "MONARCHIE","MONARCH","CHOR","ROMAN","ROMANE","REIM","REIN","REICH","ARCHE","ARIE","ARIEN","ARME","ARM",
+    "HARN","HORN","RACHE","RAHM","RAIN","ROCHEN","NORM","MEHR","RAHMEN","CHARME","CHROM","HIRN","MARINE",
+    "OHREN","OHR","IHR","HER","HAREM","REH","ROHE"] },
   { word: "OPERNHAUS", center: "E", theme: "Kopenhagen", words: [
     "OPER","OPERN","OPERNHAUS","REH","SEHR","HOSE","HOSEN","ROSE","ROSEN","NASE","PERSON","HASE","HASEN",
     "SAHNE","HUPE","HUPEN","SUPER","RUHE","RUHEN","RAUPE","RAUPEN","PAUSE","PAUSEN","HAUEN","SAUER","NEU",
     "HEU","UNSER","SPORE","SPOREN","AHNE","HERAN","HERAUS","OHNE","ROHE","ROHEN","SPAREN","NAHE","EURO",
     "EUROS","EPOS","SPUREN","PURE","PUREN","HAUSE"] },
-  { word: "RADFAHRER", center: "A", theme: "Kopenhagen", words: [
-    "RADFAHRER","FAHRRAD","RAD","DARF","HAAR","HAARE","FAHRER","FAHRE","FAHR","ADER","HARFE","HADER",
-    "HAFER","RARE","FADE","HARRE"] },
-  { word: "MONARCHIE", center: "R", theme: "Kopenhagen", words: [
-    "MONARCHIE","MONARCH","CHOR","ROMAN","ROMANE","REIM","REIN","REICH","ARCHE","ARIE","ARIEN","ARME","ARM",
-    "HARN","HORN","RACHE","RAHM","RAIN","ROCHEN","NORM","MEHR","RAHMEN","CHARME","CHROM","HIRN","MARINE",
-    "OHREN","OHR","IHR","HER","HAREM","REH","ROHE"] },
+  { word: "ZITADELLE", center: "A", theme: "Kopenhagen", words: [
+    "ZITADELLE","TAL","ADEL","ADELT","DATEI","TAILLE","IDEAL","IDEALE","DELTA","ALLEE","ALLE","ALT",
+    "ALTE","TADEL","TADELE","LADE","LATZ","DEAL","LAIE","DETAIL","ALLZEIT","ALLEZEIT"] },
   { word: "KANALBOOT", center: "A", theme: "Kopenhagen", words: [
     "KANALBOOT","KANAL","BANK","BALKON","KOBALT","KALB","TAL","TONAL","KOLA","BOA","ANAL","BANAL","TANK",
     "ALTAN","AKT","AAL","BLANK","OKTAN","TALK","ABT"] },
+  { word: "WASSERBUS", center: "S", theme: "Kopenhagen", words: [
+    "WASSERBUS","WASSER","WASSERS","BUS","BUSSE","SAUER","SAUSE","RASSE","RAUS","AUS","SAU","BASS",
+    "BASE","RUSSE","SAUBER","BRAUSE","SAUS","REBUS","WAS"] },
+  { word: "RADFAHRER", center: "A", theme: "Kopenhagen", words: [
+    "RADFAHRER","FAHRRAD","RAD","DARF","HAAR","HAARE","FAHRER","FAHRE","FAHR","ADER","HARFE","HADER",
+    "HAFER","RARE","FADE","HARRE"] },
+  { word: "LAKRITZEN", center: "I", theme: "Kopenhagen", words: [
+    "LAKRITZEN","LAKRITZ","NIET","TIER","ZINK","LINK","LINKE","LINKER","TRINKE","TRINK","REIZ","REIZT",
+    "ZIER","ZIERT","ZIEL","ZIELT","TEIL","KITZ","KITZEL","KITZELN","RITZE","RITZEN","RITZ","KITA",
+    "ANTIK","ANTIKE","EILT","KIEN","KIEZ","KEIL","REIN","LITER","ZENIT","KLIENT","ARIE","IRE",
+    "NIE","EIN"] },
 ];
 
 /* Wortlisten absichern: nur Wörter behalten, die regelkonform sind */
@@ -309,7 +306,7 @@ function points(w, p) {
 }
 
 /* ---------- Speicher ---------- */
-const KEY = "feierbiene-v2";
+const KEY = "feierbiene-v3";
 let store = { last: 1, puzzles: {} };
 try { const raw = localStorage.getItem(KEY); if (raw) store = Object.assign(store, JSON.parse(raw)); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
@@ -352,7 +349,7 @@ function renderPicker() {
     const icon = st.revealed ? "👁" : pct === 100 ? "⭐" : solved ? "✓" : "";
     return `<button class="pick ${p.id === cur.id ? "active" : ""}" data-id="${p.id}" title="${p.theme}">
       <span class="badge">${icon}</span>
-      <span class="n">${p.id}</span><span class="t">${KINDS[kindOf(p)].icon} ${p.theme.includes("&") ? "Fest" : p.theme}</span>
+      <span class="n">${p.id}</span>
       <span class="bar"><i style="width:${pct}%"></i></span></button>`;
   }).join("");
 }
