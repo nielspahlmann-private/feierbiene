@@ -1,6 +1,6 @@
 # Feierbiene
 
-Ein kleines Buchstabenspiel für Weihnachten und Geburtstage: Bilde aus neun Buchstaben möglichst viele Wörter – der goldene Buchstabe in der Mitte muss immer dabei sein. Jedes Rätsel versteckt ein Pangramm, das alle neun Buchstaben nutzt.
+Ein kleines Buchstabenspiel für Weihnachten, Geburtstage und Kopenhagen-Fans: Bilde aus neun Buchstaben möglichst viele Wörter – der goldene Buchstabe in der Mitte muss immer dabei sein. Jedes Rätsel versteckt ein Pangramm, das alle neun Buchstaben nutzt.
 
 **Spielen:** https://nielspahlmann-private.github.io/feierbiene/
 

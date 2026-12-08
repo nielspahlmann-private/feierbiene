@@ -144,6 +144,8 @@
   body { position: relative; overflow-x: hidden; transition: background .4s; }
   body[data-kind="xmas"] { background: radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--green) 14%, var(--bg)), var(--bg) 60%) fixed; }
   body[data-kind="bday"] { --accent: #c2307a; background: radial-gradient(circle at 50% -10%, color-mix(in srgb, #f3a6c8 30%, var(--bg)), var(--bg) 60%) fixed; }
+  body[data-kind="cph"] { --accent: #c8102e; background: radial-gradient(circle at 50% -10%, color-mix(in srgb, #c8102e 16%, var(--bg)), var(--bg) 60%) fixed; }
+  body[data-kind="cph"] .tile:not(.center):not(.used) .shape { stroke: color-mix(in srgb, #c8102e 40%, var(--line)); }
   body[data-kind="both"] { background: radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--gold) 20%, var(--bg)), var(--bg) 60%) fixed; }
   @media (prefers-color-scheme: dark) { body[data-kind="bday"] { --accent: #f07ab2; } }
   header, main { position: relative; z-index: 1; }
@@ -190,7 +192,7 @@
 <div id="deco" aria-hidden="true"></div>
 <header>
   <h1>Feierbiene</h1>
-  <p>Neun Buchstaben · ein Lösungswort · Weihnachten &amp; Geburtstag</p>
+  <p>Neun Buchstaben · ein Lösungswort · Weihnachten, Geburtstag &amp; Kopenhagen</p>
   <div class="head-deco" id="headDeco" aria-hidden="true"></div>
 </header>
 
@@ -239,22 +241,16 @@
 <script>
 /* ---------- Rätsel ---------- */
 const PUZZLES = [
-  { word: "WEIHNACHT", center: "A", theme: "Weihnachten", words: [
-    "ACHT","ACHTE","ACHTEN","NACHT","WACHT","WACHE","WACHEN","WAHN","HAHN","NAHT","NAHE",
-    "HAIN","WATEN","ETWA","AHNE","CHAT","WEIHNACHT","ACH","HAT","NAH","HAI","WACHTE","AHNT","HAINE","WATE"] },
-  { word: "GESCHENKE", center: "E", theme: "Weihnachten", words: [
-    "GESCHENK","GESCHENKE","SCHENKE","SENKE","ECKE","ECKEN","HECKE","HECKEN","HECK","ENGE",
-    "ESCHE","ESCHEN","SEHEN","GEHEN","GESEHEN","GEHE","SEHE","ECHSE","ECHSEN","SEGEN",
-    "SCHNEE","GECK","SEHNE","EHEN","NECKE","EHE","SEE","GEH","NEE","SEGNE"] },
-  { word: "LEBKUCHEN", center: "U", theme: "Weihnachten", words: [
-    "KUCHEN","BUCHE","BUCHEN","BUCH","KUHLE","BEULE","BEULEN","KEULE","KEULEN","HEULEN",
-    "EULE","EULEN","LUKE","LUKEN","BUCKEL","BUCKELN","UNKE","EUCH","KEUCHEN","LEBKUCHEN","HUB","KUH","HEULE","KEUCHE"] },
   { word: "SCHLITTEN", center: "I", theme: "Weihnachten", words: [
     "SCHLITTEN","SCHNITT","SCHNITTE","LICHT","LICHTE","LICHTEN","TITEL","STIL","STIEL","TEIL",
     "TEILS","LIST","LISTE","LISTEN","INSEL","NICHT","NICHTE","SICHT","SICHTEN","STICH","STEIL",
     "SITTE","SITTEN","SEIL","HEIL","SCHEIN","SCHEINT","SCHIEN","STEIN","TINTE","LIEST","NIET",
     "TISCH","TISCHE","LINSE","SEIT","EILT","LEIHT","ICH","NIE","SIE","EIS","HIN","EIN","IST","HIT",
     "SEIN","EINS","EINST"] },
+  { word: "GESCHENKE", center: "E", theme: "Weihnachten", words: [
+    "GESCHENK","GESCHENKE","SCHENKE","SENKE","ECKE","ECKEN","HECKE","HECKEN","HECK","ENGE",
+    "ESCHE","ESCHEN","SEHEN","GEHEN","GESEHEN","GEHE","SEHE","ECHSE","ECHSEN","SEGEN",
+    "SCHNEE","GECK","SEHNE","EHEN","NECKE","EHE","SEE","GEH","NEE","SEGNE"] },
   { word: "ZIMTSTERN", center: "T", theme: "Weihnachten", words: [
     "STERN","ZIMT","ZIMTSTERN","TIER","STIER","STIRN","ZITTERN","MITTE","MITTEN","SITTE","SITTEN",
     "TINTE","RITT","TERMIN","STEIN","ZEIT","NETZ","NETT","TEST","STREIT","ZIERT","MEIST","NIET",
@@ -269,16 +265,25 @@ const PUZZLES = [
     "GEBAR","SARG","STARB","ETAGE","GEGART","RATE","SAGTE","BAST","TRAGE","ASTER","STAR","GAGE",
     "BETRAG","ABER","GABE","RABE","GRAB","GAB","GAS","TAG","BAR","RAT","ART","AST","ARG","BAT",
     "RASTE","BRATE","GRABE","TAGS"] },
-  { word: "FESTTAFEL", center: "E", theme: "Geburtstag & Weihnachten", words: [
-    "FEST","FESTE","FESTTAFEL","TAFEL","FETT","FETTE","LESE","TEST","TESTE","ELFE","FALTE","FALTET",
-    "ESEL","AFFE","STAFFEL","FELS","SATTEL","LEST","ELF","TEE","SEE","FEE","ELFTE","TAFELT","STAFFELT"] },
   { word: "GRATULANT", center: "A", theme: "Geburtstag", words: [
     "GRATULANT","NATUR","LAUT","ALTAR","LANG","GRAU","RANG","GLATT","GALANT","GRAT","TRAT","AURA",
     "GAUL","TAUGT","TANGA","TANG","ANTRAG","URAN","UNART","GRANAT","LANGT","TALG","ULTRA","AULA","NAGT",
     "TAT","RAT","ART","TAU","GAR","GAU","TAL","AAL","TALAR"] },
-  { word: "STÄNDCHEN", center: "N", theme: "Geburtstag", words: [
-    "STÄNDCHEN","HÄNDE","HÄNDEN","STÄNDE","DÄNE","DÄNEN","NÄCHTE","NÄHTE","NÄHEN","NÄHE","NEST",
-    "DENN","ÄSTEN","DEN","NÄCHST","NÄCHSTE","NÄCHSTEN","NÄHT","NÄHST","ÄCHTEN","STÄNDEN"] },
+  { word: "OPERNHAUS", center: "E", theme: "Kopenhagen", words: [
+    "OPER","OPERN","OPERNHAUS","REH","SEHR","HOSE","HOSEN","ROSE","ROSEN","NASE","PERSON","HASE","HASEN",
+    "SAHNE","HUPE","HUPEN","SUPER","RUHE","RUHEN","RAUPE","RAUPEN","PAUSE","PAUSEN","HAUEN","SAUER","NEU",
+    "HEU","UNSER","SPORE","SPOREN","AHNE","HERAN","HERAUS","OHNE","ROHE","ROHEN","SPAREN","NAHE","EURO",
+    "EUROS","EPOS","SPUREN","PURE","PUREN","HAUSE"] },
+  { word: "RADFAHRER", center: "A", theme: "Kopenhagen", words: [
+    "RADFAHRER","FAHRRAD","RAD","DARF","HAAR","HAARE","FAHRER","FAHRE","FAHR","ADER","HARFE","HADER",
+    "HAFER","RARE","FADE","HARRE"] },
+  { word: "MONARCHIE", center: "R", theme: "Kopenhagen", words: [
+    "MONARCHIE","MONARCH","CHOR","ROMAN","ROMANE","REIM","REIN","REICH","ARCHE","ARIE","ARIEN","ARME","ARM",
+    "HARN","HORN","RACHE","RAHM","RAIN","ROCHEN","NORM","MEHR","RAHMEN","CHARME","CHROM","HIRN","MARINE",
+    "OHREN","OHR","IHR","HER","HAREM","REH","ROHE"] },
+  { word: "KANALBOOT", center: "A", theme: "Kopenhagen", words: [
+    "KANALBOOT","KANAL","BANK","BALKON","KOBALT","KALB","TAL","TONAL","KOLA","BOA","ANAL","BANAL","TANK",
+    "ALTAN","AKT","AAL","BLANK","OKTAN","TALK","ABT"] },
 ];
 
 /* Wortlisten absichern: nur Wörter behalten, die regelkonform sind */
@@ -304,7 +309,7 @@ function points(w, p) {
 }
 
 /* ---------- Speicher ---------- */
-const KEY = "neunerlei-v1";
+const KEY = "feierbiene-v2";
 let store = { last: 1, puzzles: {} };
 try { const raw = localStorage.getItem(KEY); if (raw) store = Object.assign(store, JSON.parse(raw)); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
@@ -481,9 +486,10 @@ const KINDS = {
   xmas: { icon: "🎄", head: "🎄 ⭐ 🎁 🕯️ ❄️", corner: "⭐" },
   bday: { icon: "🎂", head: "🎈 🎂 🎁 🥳 🎉", corner: "🎈" },
   both: { icon: "🎁", head: "🎄 🎁 🥂 🎂 🎈", corner: "🎁" },
+  cph:  { icon: "🇩🇰", head: "🚲 ⚓ 🧜‍♀️ 🎡 🏰", corner: "🇩🇰" },
 };
 const CONF_COLORS = ["#e2445c", "#f5b400", "#2fa36b", "#3b82f6", "#a855f7", "#f472b6"];
-function kindOf(p) { return p.theme.includes("&") ? "both" : p.theme.startsWith("Weih") ? "xmas" : "bday"; }
+function kindOf(p) { return p.theme === "Kopenhagen" ? "cph" : p.theme.includes("&") ? "both" : p.theme.startsWith("Weih") ? "xmas" : "bday"; }
 let lastKind = null;
 function applyTheme() {
   const kind = kindOf(cur);
@@ -497,7 +503,10 @@ function applyTheme() {
   for (let j = 0; j < n; j++) {
     const el = document.createElement("i");
     const xmasPart = kind === "xmas" || (kind === "both" && j % 2 === 0);
-    if (xmasPart) {
+    if (kind === "cph") {
+      el.className = "conf"; el.style.background = j % 2 ? "#c8102e" : "#ffffff";
+      el.style.boxShadow = "0 0 0 1px rgba(0,0,0,.08)";
+    } else if (xmasPart) {
       el.className = "flake"; el.textContent = ["❄", "❅", "✦", "❆"][j % 4];
       el.style.fontSize = (10 + Math.random() * 16) + "px";
     } else if (j % 5 === 0) {
@@ -516,7 +525,7 @@ function applyTheme() {
 function celebrate() {
   const r = $("grid").getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const kind = kindOf(cur);
-  const pool = kind === "xmas" ? ["❄️", "⭐", "🎄", "✨", "🎁"] : kind === "bday" ? ["🎉", "🎈", "🎂", "✨", "🥳"] : ["🎁", "⭐", "🎈", "✨", "🎉"];
+  const pool = kind === "cph" ? ["🇩🇰", "🚲", "⚓", "✨", "🎡"] : kind === "xmas" ? ["❄️", "⭐", "🎄", "✨", "🎁"] : kind === "bday" ? ["🎉", "🎈", "🎂", "✨", "🥳"] : ["🎁", "⭐", "🎈", "✨", "🎉"];
   for (let j = 0; j < 36; j++) {
     const el = document.createElement("i");
     el.className = "burst"; el.textContent = pool[j % pool.length];
