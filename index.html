@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feierbiene</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --card: #fffdf8;
+    --ink: #2b2420;
+    --muted: #7a6e64;
+    --line: #e4d9c8;
+    --accent: #b3261e;
+    --accent-ink: #fff;
+    --green: #1f5c3f;
+    --gold: #d9a521;
+    --gold-ink: #2b2420;
+    --tile: #ffffff;
+    --tile-used: #ece4d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15201b;
+      --card: #1d2a24;
+      --ink: #f1ebe0;
+      --muted: #a7b3ab;
+      --line: #2f4038;
+      --accent: #e0574e;
+      --accent-ink: #fff;
+      --green: #6fc39a;
+      --gold: #e6b83a;
+      --gold-ink: #1a1a1a;
+      --tile: #263630;
+      --tile-used: #1a2520;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    text-align: center; padding: 20px 16px 8px;
+  }
+  header h1 {
+    margin: 0; font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.2rem; letter-spacing: .02em; color: var(--accent);
+  }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+  main { max-width: 920px; margin: 0 auto; padding: 8px 16px 40px; }
+
+  /* Rätselauswahl */
+  .picker {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0 20px;
+  }
+  .pick {
+    border: 2px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 4px; cursor: pointer; font: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    position: relative;
+  }
+  .pick .n { font-weight: 700; font-size: 1.1rem; }
+  .pick .t { font-size: .72rem; color: var(--muted); }
+  .pick .bar { width: 80%; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 4px; }
+  .pick .bar i { display: block; height: 100%; background: var(--green); }
+  .pick.active { border-color: var(--accent); }
+  .pick .badge { position: absolute; top: 2px; right: 6px; font-size: .8rem; }
+  @media (max-width: 520px) { .picker { grid-template-columns: repeat(5, 1fr); gap: 6px; } .pick .t { display: none; } }
+
+  .game { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 760px) { .game { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+
+  .theme { text-align: center; color: var(--muted); font-size: .9rem; margin-bottom: 10px; }
+  .entry {
+    min-height: 3rem; text-align: center; font-size: 1.9rem; font-weight: 700;
+    letter-spacing: .12em; border-bottom: 2px solid var(--line); margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .entry .ph { color: var(--muted); font-weight: 400; font-size: 1rem; letter-spacing: 0; }
+  .entry.shake { animation: shake .35s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+  .grid {
+    position: relative; width: min(300px, 84vw); aspect-ratio: 1; margin: 0 auto;
+  }
+  .grid svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .tile { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .tile .shape {
+    fill: var(--tile); stroke: var(--line); stroke-width: 2.5; stroke-linejoin: round;
+    transform-box: fill-box; transform-origin: center; transition: transform .08s, fill .15s;
+  }
+  .tile text {
+    font: 700 34px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none;
+  }
+  .tile:active .shape { transform: scale(.94); }
+  .tile.center .shape { fill: var(--gold); stroke: var(--gold); }
+  .tile.center text { fill: var(--gold-ink); }
+  .tile.used { cursor: default; }
+  .tile.used .shape { fill: var(--tile-used); stroke: var(--tile-used); }
+  .tile.used text { fill: var(--muted); }
+  .tile.center.used { opacity: .55; }
+
+  .controls { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  button.btn {
+    font: inherit; border-radius: 999px; padding: 10px 18px; cursor: pointer;
+    border: 2px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button.btn.danger { border-color: var(--accent); color: var(--accent); }
+
+  .msg { text-align: center; min-height: 1.5rem; margin-top: 12px; font-weight: 600; }
+  .msg.ok { color: var(--green); }
+  .msg.bad { color: var(--accent); }
+
+  .score { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .rank { font-weight: 700; font-size: 1.1rem; }
+  .pts { color: var(--muted); }
+  .progress { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin-bottom: 14px; }
+  .progress i { display: block; height: 100%; background: var(--green); transition: width .3s; }
+
+  .found-head { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; margin-bottom: 8px; }
+  .words { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+  .words li {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: .92rem;
+  }
+  .words li.nine { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); font-weight: 700; }
+  .words li.missed { color: var(--muted); border-style: dashed; }
+  .hints { margin-top: 16px; font-size: .88rem; color: var(--muted); }
+  .hints table { border-collapse: collapse; margin-top: 4px; }
+  .hints td { padding: 2px 10px 2px 0; }
+  .rules { margin-top: 16px; font-size: .88rem; color: var(--muted); line-height: 1.5; }
+  .rules summary { cursor: pointer; color: var(--ink); }
+  .reset { margin-top: 18px; text-align: right; }
+  .reset button { font-size: .8rem; padding: 6px 12px; }
+  .hints tr { display: flex; flex-wrap: wrap; gap: 2px 0; }
+  button { touch-action: manipulation; }
+
+  /* ---------- Festliche Deko ---------- */
+  body { position: relative; overflow-x: hidden; transition: background .4s; }
+  body[data-kind="xmas"] { background: radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--green) 14%, var(--bg)), var(--bg) 60%) fixed; }
+  body[data-kind="bday"] { --accent: #c2307a; background: radial-gradient(circle at 50% -10%, color-mix(in srgb, #f3a6c8 30%, var(--bg)), var(--bg) 60%) fixed; }
+  body[data-kind="both"] { background: radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--gold) 20%, var(--bg)), var(--bg) 60%) fixed; }
+  @media (prefers-color-scheme: dark) { body[data-kind="bday"] { --accent: #f07ab2; } }
+  header, main { position: relative; z-index: 1; }
+  .head-deco { font-size: 1.3rem; letter-spacing: .4em; margin-top: 2px; min-height: 1.6rem; }
+  #deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  #deco i { position: absolute; top: -8vh; font-style: normal; will-change: transform; animation: fall linear infinite; }
+  #deco i.flake { color: #8fb3cf; text-shadow: 0 0 6px rgba(255,255,255,.6); }
+  #deco i.conf { width: 8px; height: 12px; border-radius: 2px; }
+  #deco i.balloon { top: auto; bottom: -15vh; animation-name: rise; }
+  @keyframes fall { from { transform: translate(0, 0) rotate(0); } 50% { transform: translate(24px, 55vh) rotate(180deg); } to { transform: translate(-12px, 118vh) rotate(360deg); } }
+  @keyframes rise { from { transform: translate(0, 0); } 50% { transform: translate(-20px, -60vh); } to { transform: translate(10px, -125vh); } }
+  .burst { position: fixed; pointer-events: none; z-index: 5; font-style: normal; animation: burst 1.3s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
+  .panel { position: relative; }
+  .panel.festive::before { content: attr(data-corner); position: absolute; top: -12px; right: 12px; font-size: 1.5rem; }
+  body[data-kind="xmas"] .tile:not(.center):not(.used) .shape { stroke: color-mix(in srgb, var(--green) 45%, var(--line)); }
+  body[data-kind="bday"] .tile:not(.center):not(.used) .shape { stroke: color-mix(in srgb, #c2307a 40%, var(--line)); }
+  @media (prefers-reduced-motion: reduce) { #deco, .burst { display: none; } }
+
+  /* ---------- Mobil ---------- */
+  @media (max-width: 520px) {
+    header { padding: 12px 16px 2px; }
+    header h1 { font-size: 1.7rem; }
+    header p { font-size: .8rem; }
+    main { padding: 4px 12px 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+    .picker { margin: 8px 0 12px; gap: 5px; }
+    .pick { padding: 5px 2px; border-radius: 10px; }
+    .pick .n { font-size: 1rem; }
+    .pick .badge { top: 0; right: 3px; font-size: .7rem; }
+    .game { gap: 12px; }
+    .panel { padding: 12px; border-radius: 14px; }
+    .theme { font-size: .8rem; margin-bottom: 4px; }
+    .entry { min-height: 2.6rem; font-size: 1.6rem; letter-spacing: .08em; margin-bottom: 10px; }
+    .grid { width: min(280px, 82vw); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .controls .btn { padding: 12px 4px; font-size: .95rem; }
+    .msg { margin-top: 8px; min-height: 1.3rem; font-size: .95rem; }
+    .words li { font-size: .85rem; padding: 3px 9px; }
+    .reset { display: flex; gap: 6px; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+<div id="deco" aria-hidden="true"></div>
+<header>
+  <h1>Feierbiene</h1>
+  <p>Neun Buchstaben · ein Lösungswort · Weihnachten &amp; Geburtstag</p>
+  <div class="head-deco" id="headDeco" aria-hidden="true"></div>
+</header>
+
+<main>
+  <nav class="picker" id="picker" aria-label="Rätsel auswählen"></nav>
+
+  <section class="game">
+    <div class="panel festive" id="playPanel">
+      <div class="theme" id="theme"></div>
+      <div class="entry" id="entry"></div>
+      <div class="grid" id="grid"></div>
+      <div class="controls">
+        <button class="btn" id="btnDel">Löschen</button>
+        <button class="btn" id="btnShuffle">Mischen</button>
+        <button class="btn primary" id="btnEnter">Eingabe</button>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+
+    <div class="panel">
+      <div class="score"><span class="rank" id="rank"></span><span class="pts" id="pts"></span></div>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="found-head"><span id="foundCount"></span><span id="nineState"></span></div>
+      <ul class="words" id="words"></ul>
+      <div class="hints" id="hints"></div>
+      <details class="rules">
+        <summary>Spielregeln</summary>
+        Bilde Wörter aus den neun Buchstaben. Jedes Wort braucht mindestens 3 Buchstaben
+        und muss den <b>goldenen Buchstaben in der Mitte</b> enthalten. Jeden Buchstaben
+        darfst du höchstens einmal verwenden; doppelte Buchstaben im Raster dürfen beide
+        vorkommen. Ein Wort nutzt alle neun Buchstaben: das Pangramm.<br>
+        Punkte: 3 Buchstaben = 2, 4 Buchstaben = 3, Pangramm = 12, sonst so viele wie
+        das Wort lang ist. Namen und Abkürzungen zählen nicht; Ä, Ö, Ü nicht als AE, OE, UE.<br>
+        „Spiel beenden“ zeigt alle Lösungswörter außer dem Pangramm, das bleibt dein Rätsel. Du kannst danach trotzdem weiterspielen.<br>
+        Tippen geht auch über die Tastatur (Enter, Rücktaste, Leertaste mischt).
+        Dein Fortschritt wird in diesem Browser gespeichert.
+      </details>
+      <div class="reset">
+        <button class="btn danger" id="btnReveal">Spiel beenden</button>
+        <button class="btn" id="btnReset">Rätsel zurücksetzen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- Rätsel ---------- */
+const PUZZLES = [
+  { word: "WEIHNACHT", center: "A", theme: "Weihnachten", words: [
+    "ACHT","ACHTE","ACHTEN","NACHT","WACHT","WACHE","WACHEN","WAHN","HAHN","NAHT","NAHE",
+    "HAIN","WATEN","ETWA","AHNE","CHAT","WEIHNACHT","ACH","HAT","NAH","HAI","WACHTE","AHNT","HAINE","WATE"] },
+  { word: "GESCHENKE", center: "E", theme: "Weihnachten", words: [
+    "GESCHENK","GESCHENKE","SCHENKE","SENKE","ECKE","ECKEN","HECKE","HECKEN","HECK","ENGE",
+    "ESCHE","ESCHEN","SEHEN","GEHEN","GESEHEN","GEHE","SEHE","ECHSE","ECHSEN","SEGEN",
+    "SCHNEE","GECK","SEHNE","EHEN","NECKE","EHE","SEE","GEH","NEE","SEGNE"] },
+  { word: "LEBKUCHEN", center: "U", theme: "Weihnachten", words: [
+    "KUCHEN","BUCHE","BUCHEN","BUCH","KUHLE","BEULE","BEULEN","KEULE","KEULEN","HEULEN",
+    "EULE","EULEN","LUKE","LUKEN","BUCKEL","BUCKELN","UNKE","EUCH","KEUCHEN","LEBKUCHEN","HUB","KUH","HEULE","KEUCHE"] },
+  { word: "SCHLITTEN", center: "I", theme: "Weihnachten", words: [
+    "SCHLITTEN","SCHNITT","SCHNITTE","LICHT","LICHTE","LICHTEN","TITEL","STIL","STIEL","TEIL",
+    "TEILS","LIST","LISTE","LISTEN","INSEL","NICHT","NICHTE","SICHT","SICHTEN","STICH","STEIL",
+    "SITTE","SITTEN","SEIL","HEIL","SCHEIN","SCHEINT","SCHIEN","STEIN","TINTE","LIEST","NIET",
+    "TISCH","TISCHE","LINSE","SEIT","EILT","LEIHT","ICH","NIE","SIE","EIS","HIN","EIN","IST","HIT",
+    "SEIN","EINS","EINST"] },
+  { word: "ZIMTSTERN", center: "T", theme: "Weihnachten", words: [
+    "STERN","ZIMT","ZIMTSTERN","TIER","STIER","STIRN","ZITTERN","MITTE","MITTEN","SITTE","SITTEN",
+    "TINTE","RITT","TERMIN","STEIN","ZEIT","NETZ","NETT","TEST","STREIT","ZIERT","MEIST","NIET",
+    "ERNST","SETZT","MIT","IST","TIERS","ZIMTS"] },
+  { word: "EINLADUNG", center: "N", theme: "Geburtstag", words: [
+    "EINLADUNG","LADUNG","LAND","LANDEN","LANDUNG","NAGEL","NADEL","NADELN","LINDE","LINDEN",
+    "ANGEL","ANGELN","LAUNE","LAUNEN","LAUNIG","GNADE","NUDEL","NUDELN","DANN","DENN","NEIN",
+    "LUNGE","LUNGEN","DAUNE","DAUNEN","DUNG","INLAND","LAGEN","AUGEN","LAIEN","ADELN","GENAU",
+    "UND","EIN","NEU","NIE","GEN","NEUN","NAGELN","LANGE","LANGEN","NEID","DING","DINGE","DINGEN","LAUNIGE"] },
+  { word: "GASTGEBER", center: "A", theme: "Geburtstag", words: [
+    "GAST","GASTGEBER","BART","ARGE","RAST","GRAT","GRAS","SAGE","TAGE","TAGES","BAGGER","ERGAB",
+    "GEBAR","SARG","STARB","ETAGE","GEGART","RATE","SAGTE","BAST","TRAGE","ASTER","STAR","GAGE",
+    "BETRAG","ABER","GABE","RABE","GRAB","GAB","GAS","TAG","BAR","RAT","ART","AST","ARG","BAT",
+    "RASTE","BRATE","GRABE","TAGS"] },
+  { word: "FESTTAFEL", center: "E", theme: "Geburtstag & Weihnachten", words: [
+    "FEST","FESTE","FESTTAFEL","TAFEL","FETT","FETTE","LESE","TEST","TESTE","ELFE","FALTE","FALTET",
+    "ESEL","AFFE","STAFFEL","FELS","SATTEL","LEST","ELF","TEE","SEE","FEE","ELFTE","TAFELT","STAFFELT"] },
+  { word: "GRATULANT", center: "A", theme: "Geburtstag", words: [
+    "GRATULANT","NATUR","LAUT","ALTAR","LANG","GRAU","RANG","GLATT","GALANT","GRAT","TRAT","AURA",
+    "GAUL","TAUGT","TANGA","TANG","ANTRAG","URAN","UNART","GRANAT","LANGT","TALG","ULTRA","AULA","NAGT",
+    "TAT","RAT","ART","TAU","GAR","GAU","TAL","AAL","TALAR"] },
+  { word: "STÄNDCHEN", center: "N", theme: "Geburtstag", words: [
+    "STÄNDCHEN","HÄNDE","HÄNDEN","STÄNDE","DÄNE","DÄNEN","NÄCHTE","NÄHTE","NÄHEN","NÄHE","NEST",
+    "DENN","ÄSTEN","DEN","NÄCHST","NÄCHSTE","NÄCHSTEN","NÄHT","NÄHST","ÄCHTEN","STÄNDEN"] },
+];
+
+/* Wortlisten absichern: nur Wörter behalten, die regelkonform sind */
+function counts(s) { const m = {}; for (const c of s) m[c] = (m[c] || 0) + 1; return m; }
+function buildable(w, word) {
+  const have = counts(word), need = counts(w);
+  return Object.keys(need).every(c => (have[c] || 0) >= need[c]);
+}
+PUZZLES.forEach((p, i) => {
+  p.id = i + 1;
+  p.words = [...new Set(p.words)].filter(w => {
+    const ok = w.length >= 3 && w.includes(p.center) && buildable(w, p.word);
+    if (!ok) console.warn("Ungültiges Wort in Rätsel", p.id, w);
+    return ok;
+  });
+  p.total = p.words.reduce((s, w) => s + points(w, p), 0);
+});
+function points(w, p) {
+  if (w.length === 9) return 12;   // Pangramm
+  if (w.length === 3) return 2;
+  if (w.length === 4) return 3;
+  return w.length;
+}
+
+/* ---------- Speicher ---------- */
+const KEY = "neunerlei-v1";
+let store = { last: 1, puzzles: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) store = Object.assign(store, JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+function stateOf(id) { return store.puzzles[id] ||= { found: [], revealed: false }; }
+
+/* ---------- Zustand ---------- */
+let cur, tiles = [], input = [], confirmReveal = false;
+const $ = id => document.getElementById(id);
+
+const RANKS = [[0, "Anfang"], [.1, "Warm geworden"], [.25, "Gut"], [.45, "Stark"], [.7, "Großartig"], [1, "Perfekt!"]];
+function rankFor(f) { let r = RANKS[0][1]; for (const [t, n] of RANKS) if (f >= t) r = n; return r; }
+
+function load(id) {
+  cur = PUZZLES.find(p => p.id === id) || PUZZLES[0];
+  store.last = cur.id; save();
+  applyTheme();
+  const outer = [...cur.word];
+  outer.splice(outer.indexOf(cur.center), 1);
+  shuffle(outer);
+  tiles = [...outer.slice(0, 4), cur.center, ...outer.slice(4)];
+  input = []; confirmReveal = false;
+  setMsg("");
+  render();
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function shuffleTiles() {
+  const outer = tiles.filter((_, i) => i !== 4);
+  shuffle(outer);
+  tiles = [...outer.slice(0, 4), cur.center, ...outer.slice(4)];
+  input = []; renderGrid(); renderEntry();
+}
+
+/* ---------- Darstellung ---------- */
+function renderPicker() {
+  $("picker").innerHTML = PUZZLES.map(p => {
+    const st = stateOf(p.id);
+    const pts = st.found.reduce((s, w) => s + points(w, p), 0);
+    const pct = Math.round(pts / p.total * 100);
+    const solved = st.found.includes(p.word);
+    const icon = st.revealed ? "👁" : pct === 100 ? "⭐" : solved ? "✓" : "";
+    return `<button class="pick ${p.id === cur.id ? "active" : ""}" data-id="${p.id}" title="${p.theme}">
+      <span class="badge">${icon}</span>
+      <span class="n">${p.id}</span><span class="t">${KINDS[kindOf(p)].icon} ${p.theme.includes("&") ? "Fest" : p.theme}</span>
+      <span class="bar"><i style="width:${pct}%"></i></span></button>`;
+  }).join("");
+}
+/* Blüte als SVG: achteckige Mitte, 8 kantige Blütenblätter */
+const C = 150;                       // Mittelpunkt im viewBox 0..300
+function pt(r, deg) { const a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
+function petalPoints(deg) {
+  // Innenkante (schmal) -> Schultern (breit) -> Spitze außen
+  const local = [[-19, 58], [19, 58], [38, 108], [0, 140], [-38, 108]];
+  return local.map(([w, r]) => pt(Math.hypot(w, r), deg + Math.atan2(w, r) * 180 / Math.PI));
+}
+const CENTER_POINTS = Array.from({ length: 8 }, (_, j) => pt(50, j * 45 + 22.5));
+/* Polygon mit abgerundeten Ecken als SVG-Pfad */
+function roundedPath(pts, radius) {
+  const n = pts.length, f = v => v.toFixed(1);
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const P = pts[i], A = pts[(i - 1 + n) % n], B = pts[(i + 1) % n];
+    const toward = (Q) => { const dx = Q[0] - P[0], dy = Q[1] - P[1], len = Math.hypot(dx, dy), r = Math.min(radius, len / 2.2);
+      return [P[0] + dx / len * r, P[1] + dy / len * r]; };
+    const p1 = toward(A), p2 = toward(B);
+    d += (i ? "L" : "M") + f(p1[0]) + "," + f(p1[1]) + "Q" + f(P[0]) + "," + f(P[1]) + " " + f(p2[0]) + "," + f(p2[1]);
+  }
+  return d + "Z";
+}
+const CENTER_PATH = roundedPath(CENTER_POINTS, 12);
+function renderGrid() {
+  const used = new Set(input);
+  let k = 0, out = "";
+  tiles.forEach((c, i) => {
+    const cls = `tile ${i === 4 ? "center" : ""} ${used.has(i) ? "used" : ""}`;
+    if (i === 4) {
+      out += `<g class="${cls}" data-i="4" role="button" aria-label="${c}"><path class="shape" d="${CENTER_PATH}"/><text x="${C}" y="${C}">${c}</text></g>`;
+    } else {
+      const deg = k++ * 45, [tx, ty] = pt(98, deg);
+      out += `<g class="${cls}" data-i="${i}" role="button" aria-label="${c}"><path class="shape" d="${roundedPath(petalPoints(deg), 16)}"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${c}</text></g>`;
+    }
+  });
+  $("grid").innerHTML = `<svg viewBox="0 0 300 300" aria-label="Buchstaben">${out}</svg>`;
+}
+function renderEntry() {
+  $("entry").innerHTML = input.length ? input.map(i => tiles[i]).join("") : '<span class="ph">Buchstaben antippen oder tippen</span>';
+}
+function renderSide() {
+  const st = stateOf(cur.id);
+  const pts = st.found.reduce((s, w) => s + points(w, cur), 0);
+  const frac = pts / cur.total;
+  $("rank").textContent = rankFor(frac) + (st.revealed ? " · beendet" : "");
+  $("pts").textContent = `${pts} / ${cur.total} Punkte`;
+  $("bar").style.width = (frac * 100) + "%";
+  $("foundCount").textContent = `${st.found.length} von ${cur.words.length} Wörtern`;
+  $("nineState").textContent = st.found.includes(cur.word) ? "Pangramm gefunden ✓" : "Pangramm fehlt noch";
+  // Das Pangramm wird nie verraten – nur angezeigt, wenn selbst gefunden
+  const nineFound = st.found.includes(cur.word);
+  const list = (st.revealed ? [...cur.words] : [...st.found]).filter(w => w !== cur.word || nineFound);
+  list.sort((a, b) => a.localeCompare(b, "de"));
+  const nineHidden = st.revealed && !nineFound
+    ? `<li class="missed">Pangramm: ${"_ ".repeat(9).trim()} – selbst finden!</li>` : "";
+  $("words").innerHTML = nineHidden + list.map(w => {
+    const cls = w === cur.word ? "nine" : (!st.found.includes(w) ? "missed" : "");
+    return `<li class="${cls}">${w}</li>`;
+  }).join("");
+  // Hinweise: offene Wörter je Länge
+  const open = {};
+  cur.words.filter(w => !st.found.includes(w)).forEach(w => open[w.length] = (open[w.length] || 0) + 1);
+  const keys = Object.keys(open).sort((a, b) => a - b);
+  $("hints").innerHTML = st.revealed || !keys.length ? "" :
+    `Noch offen:<table><tr>${keys.map(k => `<td>${k} Buchst.: <b>${open[k]}</b></td>`).join("")}</tr></table>`;
+  $("theme").textContent = `${KINDS[kindOf(cur)].icon} Rätsel ${cur.id} · ${cur.theme}`;
+  $("btnReveal").textContent = confirmReveal ? "Wirklich beenden?" : "Spiel beenden";
+  $("btnReveal").disabled = st.revealed;
+}
+function render() { renderPicker(); renderGrid(); renderEntry(); renderSide(); }
+
+let msgTimer;
+function setMsg(t, kind = "") {
+  const m = $("msg"); m.textContent = t; m.className = "msg " + kind;
+  clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => { m.textContent = ""; }, 2200);
+}
+function shake() { const e = $("entry"); e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); }
+
+/* ---------- Aktionen ---------- */
+function addTile(i) { if (!input.includes(i)) { input.push(i); renderGrid(); renderEntry(); } }
+function typeLetter(ch) {
+  const i = tiles.findIndex((c, idx) => c === ch && !input.includes(idx) && idx !== 4);
+  const j = (tiles[4] === ch && !input.includes(4)) ? 4 : -1;
+  // Mittleren Buchstaben bevorzugen, damit er nicht "verloren" geht
+  const pick = j >= 0 ? j : i;
+  if (pick >= 0) addTile(pick); else shake();
+}
+function del() { input.pop(); renderGrid(); renderEntry(); }
+function submit() {
+  const st = stateOf(cur.id);
+  const w = input.map(i => tiles[i]).join("");
+  if (!w) return;
+  input = [];
+  const fail = t => { setMsg(t, "bad"); shake(); setTimeout(() => { renderGrid(); renderEntry(); }, 350); };
+  if (w.length < 3) return fail("Mindestens 3 Buchstaben");
+  if (!w.includes(cur.center)) return fail(`Der Buchstabe ${cur.center} fehlt`);
+  if (st.found.includes(w)) return fail("Schon gefunden");
+  if (!cur.words.includes(w)) return fail("Nicht in der Wortliste");
+  st.found.push(w); save();
+  if (w === cur.word) celebrate();
+  const p = points(w, cur);
+  setMsg(w === cur.word ? `🎉 Pangramm! +${p}` : `+${p} ${p >= 7 ? "Super!" : p >= 5 ? "Schön!" : "Gut!"}`, "ok");
+  renderGrid(); renderEntry(); renderSide(); renderPicker();
+}
+
+$("picker").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b) load(+b.dataset.id); });
+$("grid").addEventListener("click", e => { const b = e.target.closest(".tile"); if (b && !b.classList.contains("used")) addTile(+b.dataset.i); });
+$("btnDel").onclick = del;
+$("btnShuffle").onclick = shuffleTiles;
+$("btnEnter").onclick = submit;
+$("btnReveal").onclick = () => {
+  if (!confirmReveal) { confirmReveal = true; renderSide(); setTimeout(() => { confirmReveal = false; renderSide(); }, 3000); return; }
+  stateOf(cur.id).revealed = true; confirmReveal = false; save(); render();
+};
+$("btnReset").onclick = () => { store.puzzles[cur.id] = { found: [], revealed: false }; save(); load(cur.id); };
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "Enter") { e.preventDefault(); submit(); }
+  else if (e.key === "Backspace") { e.preventDefault(); del(); }
+  else if (e.key === " ") { e.preventDefault(); shuffleTiles(); }
+  else if (e.key === "Escape") { input = []; renderGrid(); renderEntry(); }
+  else if (/^[a-zäöüß]$/i.test(e.key)) typeLetter(e.key.toUpperCase());
+});
+
+/* ---------- Festliche Deko ---------- */
+const KINDS = {
+  xmas: { icon: "🎄", head: "🎄 ⭐ 🎁 🕯️ ❄️", corner: "⭐" },
+  bday: { icon: "🎂", head: "🎈 🎂 🎁 🥳 🎉", corner: "🎈" },
+  both: { icon: "🎁", head: "🎄 🎁 🥂 🎂 🎈", corner: "🎁" },
+};
+const CONF_COLORS = ["#e2445c", "#f5b400", "#2fa36b", "#3b82f6", "#a855f7", "#f472b6"];
+function kindOf(p) { return p.theme.includes("&") ? "both" : p.theme.startsWith("Weih") ? "xmas" : "bday"; }
+let lastKind = null;
+function applyTheme() {
+  const kind = kindOf(cur);
+  document.body.dataset.kind = kind;
+  $("headDeco").textContent = KINDS[kind].head;
+  $("playPanel").dataset.corner = KINDS[kind].corner;
+  if (kind === lastKind) return;
+  lastKind = kind;
+  const deco = $("deco"); deco.innerHTML = "";
+  const n = innerWidth < 520 ? 14 : 24;
+  for (let j = 0; j < n; j++) {
+    const el = document.createElement("i");
+    const xmasPart = kind === "xmas" || (kind === "both" && j % 2 === 0);
+    if (xmasPart) {
+      el.className = "flake"; el.textContent = ["❄", "❅", "✦", "❆"][j % 4];
+      el.style.fontSize = (10 + Math.random() * 16) + "px";
+    } else if (j % 5 === 0) {
+      el.className = "balloon"; el.textContent = "🎈"; el.style.fontSize = (20 + Math.random() * 14) + "px";
+      el.style.animationDuration = (14 + Math.random() * 10) + "s";
+    } else {
+      el.className = "conf"; el.style.background = CONF_COLORS[j % CONF_COLORS.length];
+    }
+    el.style.left = (Math.random() * 100) + "vw";
+    if (!el.style.animationDuration) el.style.animationDuration = (9 + Math.random() * 10) + "s";
+    el.style.animationDelay = (-Math.random() * 20) + "s";
+    el.style.opacity = .35 + Math.random() * .45;
+    deco.appendChild(el);
+  }
+}
+function celebrate() {
+  const r = $("grid").getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const kind = kindOf(cur);
+  const pool = kind === "xmas" ? ["❄️", "⭐", "🎄", "✨", "🎁"] : kind === "bday" ? ["🎉", "🎈", "🎂", "✨", "🥳"] : ["🎁", "⭐", "🎈", "✨", "🎉"];
+  for (let j = 0; j < 36; j++) {
+    const el = document.createElement("i");
+    el.className = "burst"; el.textContent = pool[j % pool.length];
+    const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 160;
+    el.style.left = cx + "px"; el.style.top = cy + "px";
+    el.style.fontSize = (16 + Math.random() * 14) + "px";
+    el.style.setProperty("--dx", Math.cos(a) * d + "px");
+    el.style.setProperty("--dy", Math.sin(a) * d + "px");
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1400);
+  }
+}
+
+load(store.last);
+</script>
+</body>
+</html>
