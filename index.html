@@ -144,8 +144,8 @@
   body { position: relative; overflow-x: hidden; transition: background .4s; }
   body[data-kind="xmas"] { background: radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--green) 14%, var(--bg)), var(--bg) 60%) fixed; }
   body[data-kind="bday"] { --accent: #c2307a; background: radial-gradient(circle at 50% -10%, color-mix(in srgb, #f3a6c8 30%, var(--bg)), var(--bg) 60%) fixed; }
-  body[data-kind="cph"] { --accent: #c8102e; background: radial-gradient(circle at 50% -10%, color-mix(in srgb, #c8102e 16%, var(--bg)), var(--bg) 60%) fixed; }
-  body[data-kind="cph"] .tile:not(.center):not(.used) .shape { stroke: color-mix(in srgb, #c8102e 40%, var(--line)); }
+  body[data-kind="fest"] { --accent: #c8102e; background: radial-gradient(circle at 50% -10%, color-mix(in srgb, #c8102e 16%, var(--bg)), var(--bg) 60%) fixed; }
+  body[data-kind="fest"] .tile:not(.center):not(.used) .shape { stroke: color-mix(in srgb, #c8102e 40%, var(--line)); }
   body[data-kind="both"] { background: radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--gold) 20%, var(--bg)), var(--bg) 60%) fixed; }
   @media (prefers-color-scheme: dark) { body[data-kind="bday"] { --accent: #f07ab2; } }
   header, main { position: relative; z-index: 1; }
@@ -192,7 +192,7 @@
 <div id="deco" aria-hidden="true"></div>
 <header>
   <h1>Feierbiene</h1>
-  <p>Neun Buchstaben · ein Lösungswort · Kopenhagen</p>
+  <p>Neun Buchstaben · ein Lösungswort</p>
   <div class="head-deco" id="headDeco" aria-hidden="true"></div>
 </header>
 
@@ -241,42 +241,42 @@
 <script>
 /* ---------- Rätsel ---------- */
 const PUZZLES = [
-  { word: "RIESENRAD", center: "E", theme: "Kopenhagen", words: [
+  { word: "RIESENRAD", center: "E", theme: "Rätsel", words: [
     "RIESENRAD","RIESEN","RIESE","REISEN","REISE","REIS","ERDE","ERDEN","ENDE","RASEN","SEIDE","SEIDEN",
     "REDEN","REDE","DREI","DREIER","SEE","SEEN","NIERE","ADER","ADERN","DIESER","DIESE","DIESEN",
     "EINER","EINE","EINES","SENDE","SENDER","REDNER","RASIERE","RASIEREN","SERIE","SERIEN","RESEDA","NEID",
     "EIER","EIERN","RADIEREN","ARIE","ARIEN","IRREN","RINDER","RINDE","DIENER","DIENE","EID","DER",
     "DIE","DEN","EIS","EIN","SIE","NIE"] },
-  { word: "KARUSSELL", center: "U", theme: "Kopenhagen", words: [
+  { word: "KARUSSELL", center: "U", theme: "Rätsel", words: [
     "KARUSSELL","KUSS","KURS","KURSE","LUKE","SAUER","SAUSE","LAUS","KRAUSE","KRAUS","AUS","RAUS",
     "LAUER","KLAUSE","RUSSE","ULK","SAU","KASUS","KLAUE","KRAULE"] },
-  { word: "LEIBGARDE", center: "A", theme: "Kopenhagen", words: [
+  { word: "LEIBGARDE", center: "A", theme: "Rätsel", words: [
     "LEIBGARDE","GARDE","GRAB","ABER","BAR","BAD","GAB","ADER","ADEL","ADLER","RAD","RABE",
     "GRAD","GRADE","GABEL","GABE","LAGE","LAGER","REGAL","LAIB","LAIE","BALD","BALG","LIGA",
     "ADLIG","GARBE","GERADE","AGIL","ARIE","GALERIE","DEALER","IDEAL","IDEALE","BRIGADE","GEBAR","ERGAB",
     "ERLAG","BADE","ALB"] },
-  { word: "MONARCHIE", center: "R", theme: "Kopenhagen", words: [
+  { word: "MONARCHIE", center: "R", theme: "Rätsel", words: [
     "MONARCHIE","MONARCH","CHOR","ROMAN","ROMANE","REIM","REIN","REICH","ARCHE","ARIE","ARIEN","ARME","ARM",
     "HARN","HORN","RACHE","RAHM","RAIN","ROCHEN","NORM","MEHR","RAHMEN","CHARME","CHROM","HIRN","MARINE",
     "OHREN","OHR","IHR","HER","HAREM","REH","ROHE"] },
-  { word: "OPERNHAUS", center: "E", theme: "Kopenhagen", words: [
+  { word: "OPERNHAUS", center: "E", theme: "Rätsel", words: [
     "OPER","OPERN","OPERNHAUS","REH","SEHR","HOSE","HOSEN","ROSE","ROSEN","NASE","PERSON","HASE","HASEN",
     "SAHNE","HUPE","HUPEN","SUPER","RUHE","RUHEN","RAUPE","RAUPEN","PAUSE","PAUSEN","HAUEN","SAUER","NEU",
     "HEU","UNSER","SPORE","SPOREN","AHNE","HERAN","HERAUS","OHNE","ROHE","ROHEN","SPAREN","NAHE","EURO",
     "EUROS","EPOS","SPUREN","PURE","PUREN","HAUSE"] },
-  { word: "ZITADELLE", center: "A", theme: "Kopenhagen", words: [
+  { word: "ZITADELLE", center: "A", theme: "Rätsel", words: [
     "ZITADELLE","TAL","ADEL","ADELT","DATEI","TAILLE","IDEAL","IDEALE","DELTA","ALLEE","ALLE","ALT",
     "ALTE","TADEL","TADELE","LADE","LATZ","DEAL","LAIE","DETAIL","ALLZEIT","ALLEZEIT"] },
-  { word: "KANALBOOT", center: "A", theme: "Kopenhagen", words: [
+  { word: "KANALBOOT", center: "A", theme: "Rätsel", words: [
     "KANALBOOT","KANAL","BANK","BALKON","KOBALT","KALB","TAL","TONAL","KOLA","BOA","ANAL","BANAL","TANK",
     "ALTAN","AKT","AAL","BLANK","OKTAN","TALK","ABT"] },
-  { word: "WASSERBUS", center: "S", theme: "Kopenhagen", words: [
+  { word: "WASSERBUS", center: "S", theme: "Rätsel", words: [
     "WASSERBUS","WASSER","WASSERS","BUS","BUSSE","SAUER","SAUSE","RASSE","RAUS","AUS","SAU","BASS",
     "BASE","RUSSE","SAUBER","BRAUSE","SAUS","REBUS","WAS"] },
-  { word: "RADFAHRER", center: "A", theme: "Kopenhagen", words: [
+  { word: "RADFAHRER", center: "A", theme: "Rätsel", words: [
     "RADFAHRER","FAHRRAD","RAD","DARF","HAAR","HAARE","FAHRER","FAHRE","FAHR","ADER","HARFE","HADER",
     "HAFER","RARE","FADE","HARRE"] },
-  { word: "LAKRITZEN", center: "I", theme: "Kopenhagen", words: [
+  { word: "LAKRITZEN", center: "I", theme: "Rätsel", words: [
     "LAKRITZEN","LAKRITZ","NIET","TIER","ZINK","LINK","LINKE","LINKER","TRINKE","TRINK","REIZ","REIZT",
     "ZIER","ZIERT","ZIEL","ZIELT","TEIL","KITZ","KITZEL","KITZELN","RITZE","RITZEN","RITZ","KITA",
     "ANTIK","ANTIKE","EILT","KIEN","KIEZ","KEIL","REIN","LITER","ZENIT","KLIENT","ARIE","IRE",
@@ -418,7 +418,7 @@ function renderSide() {
   const keys = Object.keys(open).sort((a, b) => a - b);
   $("hints").innerHTML = st.revealed || !keys.length ? "" :
     `Noch offen:<table><tr>${keys.map(k => `<td>${k} Buchst.: <b>${open[k]}</b></td>`).join("")}</tr></table>`;
-  $("theme").textContent = `${KINDS[kindOf(cur)].icon} Rätsel ${cur.id} · ${cur.theme}`;
+  $("theme").textContent = `🐝 Rätsel ${cur.id}`;
   $("btnReveal").textContent = confirmReveal ? "Wirklich beenden?" : "Spiel beenden";
   $("btnReveal").disabled = st.revealed;
 }
@@ -483,10 +483,10 @@ const KINDS = {
   xmas: { icon: "🎄", head: "🎄 ⭐ 🎁 🕯️ ❄️", corner: "⭐" },
   bday: { icon: "🎂", head: "🎈 🎂 🎁 🥳 🎉", corner: "🎈" },
   both: { icon: "🎁", head: "🎄 🎁 🥂 🎂 🎈", corner: "🎁" },
-  cph:  { icon: "🇩🇰", head: "🚲 ⚓ 🧜‍♀️ 🎡 🏰", corner: "🇩🇰" },
+  fest: { icon: "🐝", head: "🐝 ✨ 🌼 ✨ 🐝", corner: "🐝" },
 };
 const CONF_COLORS = ["#e2445c", "#f5b400", "#2fa36b", "#3b82f6", "#a855f7", "#f472b6"];
-function kindOf(p) { return p.theme === "Kopenhagen" ? "cph" : p.theme.includes("&") ? "both" : p.theme.startsWith("Weih") ? "xmas" : "bday"; }
+function kindOf(p) { return p.theme === "Rätsel" ? "fest" : p.theme.includes("&") ? "both" : p.theme.startsWith("Weih") ? "xmas" : "bday"; }
 let lastKind = null;
 function applyTheme() {
   const kind = kindOf(cur);
@@ -500,9 +500,8 @@ function applyTheme() {
   for (let j = 0; j < n; j++) {
     const el = document.createElement("i");
     const xmasPart = kind === "xmas" || (kind === "both" && j % 2 === 0);
-    if (kind === "cph") {
-      el.className = "conf"; el.style.background = j % 2 ? "#c8102e" : "#ffffff";
-      el.style.boxShadow = "0 0 0 1px rgba(0,0,0,.08)";
+    if (kind === "fest") {
+      el.className = "conf"; el.style.background = CONF_COLORS[j % CONF_COLORS.length];
     } else if (xmasPart) {
       el.className = "flake"; el.textContent = ["❄", "❅", "✦", "❆"][j % 4];
       el.style.fontSize = (10 + Math.random() * 16) + "px";
@@ -522,7 +521,7 @@ function applyTheme() {
 function celebrate() {
   const r = $("grid").getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const kind = kindOf(cur);
-  const pool = kind === "cph" ? ["🇩🇰", "🚲", "⚓", "✨", "🎡"] : kind === "xmas" ? ["❄️", "⭐", "🎄", "✨", "🎁"] : kind === "bday" ? ["🎉", "🎈", "🎂", "✨", "🥳"] : ["🎁", "⭐", "🎈", "✨", "🎉"];
+  const pool = kind === "fest" ? ["🐝", "🌼", "✨", "🎉", "⭐"] : kind === "xmas" ? ["❄️", "⭐", "🎄", "✨", "🎁"] : kind === "bday" ? ["🎉", "🎈", "🎂", "✨", "🥳"] : ["🎁", "⭐", "🎈", "✨", "🎉"];
   for (let j = 0; j < 36; j++) {
     const el = document.createElement("i");
     el.className = "burst"; el.textContent = pool[j % pool.length];
